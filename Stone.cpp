@@ -12,7 +12,13 @@ sf::Color::Blue			// L=3
 };
 
 
-
+Stone::Stone(sf::Vector2f startPos, sf::Vector2f rozmiar, int L)
+	: m_punktyZycia(L), m_jestZniszczony(false) {
+	this->setPosition(startPos);
+	this->setSize(rozmiar);
+	this->setOutlineThickness(2.f);
+	aktualizujKolor();
+}
 
 
 void Stone::trafienie() {
@@ -20,22 +26,22 @@ void Stone::trafienie() {
 		return;
 	}
 
-	m_punktyzycia -= 1;
+	m_punktyZycia -= 1;
 	aktualizujKolor();
 
-	if (m_punktyzycia == 0) {
-		m_jestZniszczony == true;
+	if (m_punktyZycia <= 0) {
+		m_jestZniszczony = true;
 	}
 };
 
 void Stone::aktualizujKolor() {
-	if (m_punktyzycia >= 0 && m_punktyzycia <= 3) {
-		this->setFillColor(m_colorLUT[m_punktyzycia]);
+	if (m_punktyZycia >= 0 && m_punktyZycia < 4) {
+		this->setFillColor(m_colorLUT[m_punktyZycia]);
 	}
 };
 
 void Stone::draw(sf::RenderTarget& target) const {
-	if (m_jestZniszczony == false) {
+	if (!m_jestZniszczony) {
 		target.draw(*this);
 	}
 }
