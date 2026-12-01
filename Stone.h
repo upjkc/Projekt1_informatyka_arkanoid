@@ -16,4 +16,6 @@ public:
 	bool isDestroyed() const;
 	void draw(sf::RenderTarget& target) const;
 
+	int getHP() const;
+
 };
