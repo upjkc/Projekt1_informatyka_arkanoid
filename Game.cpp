@@ -3,11 +3,19 @@
 #include <algorithm>
 
 Game::Game()
-    : m_window(sf::VideoMode({ static_cast<unsigned>(WIDTH), static_cast<unsigned>(HEIGHT) }), "Arkanoid"),
-    m_paletka(320.f, 440.f, 100.f, 20.f, 8.f),
+    : m_paletka(320.f, 440.f, 100.f, 20.f, 8.f),
     m_pilka(320.f, 200.f, 4.f, 3.f, 8.f)
 {
-    m_window.setFramerateLimit(60);
+    reset(); // reset przy starcie
+}
+
+void Game::reset() {
+    // Reset pozycji paletki i pi³ki
+    m_paletka = Paletka(320.f, 440.f, 100.f, 20.f, 8.f);
+    m_pilka = Pilka(320.f, 200.f, 4.f, 3.f, 8.f);
+
+    // Czyszczenie i ponowne generowanie bloków
+    m_bloki.clear();
 
     const int ILOSC_KOLUMN = 6;
     const int ILOSC_WIERSZY = 7;
@@ -17,13 +25,11 @@ Game::Game()
 
     const float ROZMIAR_BLOKU_X = (WIDTH - (ILOSC_KOLUMN - 1) * ODSTEP) / ILOSC_KOLUMN;
 
-    // Proceduralne generowanie mapy/planszy gry
     for (int y = 0; y < ILOSC_WIERSZY; ++y) {
         for (int x = 0; x < ILOSC_KOLUMN; ++x) {
             float posX = x * (ROZMIAR_BLOKU_X);
             float posY = OFFSET_GORA + y * (ROZMIAR_BLOKU_Y + ODSTEP);
 
-            // ¯ycie w zale¿noœci od wiersza
             int L = (y < 1) ? 3 : (y < 3) ? 2 : 1;
 
             m_bloki.emplace_back(sf::Vector2f(posX, posY), sf::Vector2f(ROZMIAR_BLOKU_X, ROZMIAR_BLOKU_Y), L);
@@ -31,24 +37,24 @@ Game::Game()
     }
 }
 
-void Game::run() {
-    while (m_window.isOpen()) {
-        sf::Time dt = m_deltaClock.restart();
-        processEvents();
-        update(dt);
-        render();
-    }
-}
+//void Game::run() {
+//    while (m_window.isOpen()) {
+//        sf::Time dt = m_deltaClock.restart();
+//        processEvents();
+//        update(dt);
+//        render();
+//    }
+//}
 
-void Game::processEvents() {
-    while (const std::optional event = m_window.pollEvent()) {
-        if (event->is<sf::Event::Closed>()) {
-            m_window.close();
-        }
-    }
-}
+//void Game::processEvents() {
+//    while (const std::optional event = m_window.pollEvent()) {
+//        if (event->is<sf::Event::Closed>()) {
+//            m_window.close();
+//        }
+//    }
+//}
 
-void Game::update(sf::Time dt) {
+bool Game::update(sf::Time dt) {
     // Sterowanie paletk¹
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A) ||
         sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left)) {
@@ -107,18 +113,20 @@ void Game::update(sf::Time dt) {
     // Sprawdzenie przegranej
     if (m_pilka.getY() - m_pilka.getRadius() > HEIGHT) {
         std::cout << "MISS! KONIEC GRY\n";
-        m_window.close();
+        //m_window.close();
+        return false;
     }
+    return true;
 }
 
-void Game::render() {
-    m_window.clear(sf::Color(20, 20, 30));
-    m_paletka.draw(m_window);
-    m_pilka.draw(m_window);
+void Game::render(sf::RenderTarget& target) {
+    //m_window.clear(sf::Color(20, 20, 30));
+    m_paletka.draw(target);
+    m_pilka.draw(target);
 
     for (const auto& blok : m_bloki) {
-        blok.draw(m_window);
+        blok.draw(target);
     }
 
-    m_window.display();
+    //m_window.display();
 }
