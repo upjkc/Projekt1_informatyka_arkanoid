@@ -7,7 +7,15 @@ Pilka::Pilka(float x, float y, float vx, float vy, float radius)
     shape.setRadius(radius);
     shape.setOrigin({ radius, radius });
     shape.setPosition({ x, y });
-    shape.setFillColor(sf::Color(255, 0, 0));
+    shape.setFillColor(sf::Color(255, 255, 255));
+}
+
+void Pilka::reset(sf::Vector2f pos, sf::Vector2f vel) {
+    x = pos.x;
+    y = pos.y;
+    vx = vel.x;
+    vy = vel.y;
+    shape.setPosition({ x, y });
 }
 
 void Pilka::move() {
@@ -67,6 +75,8 @@ bool Pilka::collidePaddle(const Paletka& p) {
 void Pilka::draw(sf::RenderTarget& target) {
     target.draw(shape);
 }
+
+
 
 float Pilka::getX() const { return x; }
 float Pilka::getY() const { return y; }

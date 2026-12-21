@@ -6,7 +6,7 @@ Paletka::Paletka(float x, float y, float szerokosc, float wysokosc, float predko
     shape.setSize({ szerokosc, wysokosc });
     shape.setOrigin({ szerokosc / 2.f, wysokosc / 2.f });
     shape.setPosition({ x, y });
-    shape.setFillColor(sf::Color(0, 255, 0));
+    shape.setFillColor(sf::Color(0, 0, 255));
 }
 
 void Paletka::moveLeft() {
@@ -37,3 +37,9 @@ float Paletka::getX() const { return x; }
 float Paletka::getY() const { return y; }
 float Paletka::getSzerokosc() const { return szerokosc; }
 float Paletka::getWysokosc() const { return wysokosc; }
+
+void Paletka::setPosition(sf::Vector2f pos) {
+    x = pos.x;
+    y = pos.y;
+    shape.setPosition({ x, y });
+}

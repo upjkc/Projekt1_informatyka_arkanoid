@@ -18,7 +18,8 @@ Menu::Menu(float width, float height)
 
     t.setFont(font);
     t.setFillColor(sf::Color::White);
-    t.setString("Ostatnie wyniki");
+    t.setStyle(sf::Text::Regular);
+    t.setString("Wczytaj gre");
     t.setPosition(sf::Vector2f(width / 3, height / (MAX_LICZBA_POZIOMOW + 1) * 2));
     menu.push_back(t);
 

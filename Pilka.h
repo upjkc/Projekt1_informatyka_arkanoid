@@ -14,12 +14,14 @@ private:
 public:
     Pilka(float x, float y, float vx, float vy, float radius);
 
+    void reset(sf::Vector2f pos, sf::Vector2f vel);
     void move();
     void bounceX();
     void bounceY();
     void collideWalls(float width, float height);
     bool collidePaddle(const Paletka& p);
     void draw(sf::RenderTarget& target);
+
 
     // Gettery
     float getX() const;

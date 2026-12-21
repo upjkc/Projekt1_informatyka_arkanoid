@@ -19,8 +19,9 @@ void myDelay(int opoznienie)
     }
 }
 
-//  maszyna stanów deklaracja
-enum class GameState { Menu, Playing, Scores, Exiting };
+//  maszyna stanów deklaracja (Stany dla menu, rozgrywki, przegranej, wygranej, dzia³ania)
+
+enum class GameState { Menu, Playing, GameOver, Won, Exiting };
 
 int main()
 {
@@ -30,7 +31,37 @@ int main()
     Menu menu(window.getSize().x, window.getSize().y);
     Game game; // Inicjalizacja gry
 
+    //Text wyœwietlany przy wygranej/przegranej
+    //---------------------------------
+    sf::Font endFont;
+    bool hasEndFont = endFont.openFromFile("arial.ttf");
+
+    sf::Text gameOverText(endFont, "Przegrana", 64);
+    sf::Text gameWinText(endFont, "Wygrana", 64);
+    //---------------------------------
+
+    //GameState currentState = GameState::Menu;
+    //sf::Clock deltaClock;
+
+    if (hasEndFont)
+    {
+        gameOverText.setFillColor(sf::Color::Red);
+        sf::FloatRect goBounds = gameOverText.getLocalBounds();
+        gameOverText.setOrigin({ goBounds.position.x + goBounds.size.x / 2.f,
+                                goBounds.position.y + goBounds.size.y / 2.f });
+        gameOverText.setPosition({ window.getSize().x / 2.f, window.getSize().y / 2.f });
+
+
+        gameWinText.setFillColor(sf::Color::Green);
+        sf::FloatRect winBounds = gameWinText.getLocalBounds();
+        gameWinText.setOrigin({ winBounds.position.x + winBounds.size.x / 2.f,
+                               winBounds.position.y + winBounds.size.y / 2.f });
+        gameWinText.setPosition({ window.getSize().x / 2.f, window.getSize().y / 2.f });
+    }
+
     GameState currentState = GameState::Menu;
+    float endScreenTimer = 0.f;
+    const float END_SCREEN_DURATION = 2.5f; // czas trwania ekranu koñcowego
     sf::Clock deltaClock;
 
     //G³ówna pêtla------------------------------------------------------------------------------------------------------------------------
@@ -71,8 +102,15 @@ int main()
                         }
                         else if (menu.getSelectedItem() == 1)
                         {
-                            std::cout << "Najlepsze wyniki..." << std::endl;
-                            currentState = GameState::Scores;
+                            std::cout << "Wczytuje gre..." << std::endl;
+                            if (game.wczytajStan("zapis.txt"))
+                            {
+                                currentState = GameState::Playing;
+                            }
+                            else
+                            {
+                                std::cout << "Blad: nie udalo sie wczytac pliku zapis.txt!" << std::endl;
+                            }
                         }
                         else if (menu.getSelectedItem() == 2)
                         {
@@ -88,8 +126,19 @@ int main()
                     {
                         currentState = GameState::Menu;
                     }
+                    else if (keyPressed->scancode == sf::Keyboard::Scancode::F5)
+                    {
+                        if (game.zapiszStan("zapis.txt"))
+                        {
+                            std::cout << "Gra zapisana!" << std::endl;
+                        }
+                        else
+                        {
+                            std::cout << "Blad: nie udalo sie zapisac gry!" << std::endl;
+                        }
+                    }
                 }
-                else if (currentState == GameState::Scores)
+                else if (currentState == GameState::GameOver || currentState == GameState::Won)
                 {
                     if (keyPressed->scancode == sf::Keyboard::Scancode::Escape ||
                         keyPressed->scancode == sf::Keyboard::Scancode::Enter)
@@ -97,15 +146,31 @@ int main()
                         currentState = GameState::Menu;
                     }
                 }
+
             }
         }
 
         // Logika gry aktualizowana w stanie Playing
         if (currentState == GameState::Playing)
         {
-            if (!game.update(dt))
+            GameStepStatus status = game.update(dt);
+            if (status == GameStepStatus::GameOver)
             {
-                currentState = GameState::Menu; // Powrót do menu po przegranej
+                endScreenTimer = END_SCREEN_DURATION;
+                currentState = GameState::GameOver;
+            }
+            else if (status == GameStepStatus::Won)
+            {
+                endScreenTimer = END_SCREEN_DURATION;
+                currentState = GameState::Won;
+            }
+        }
+        else if (currentState == GameState::GameOver || currentState == GameState::Won)
+        {
+            endScreenTimer -= dt.asSeconds();
+            if (endScreenTimer <= 0.f)
+            {
+                currentState = GameState::Menu;
             }
         }
 
@@ -120,9 +185,19 @@ int main()
         {
             game.render(window);
         }
-        else if (currentState == GameState::Scores)
+        else if (currentState == GameState::GameOver)
         {
-            //  ekran wyników mo¿e kiedys
+            if (hasEndFont)
+            {
+                window.draw(gameOverText);
+            }
+        }
+        else if (currentState == GameState::Won)
+        {
+            if (hasEndFont)
+            {
+                window.draw(gameWinText);
+            }
         }
 
         window.display();
@@ -132,12 +207,3 @@ int main()
 }
 
 
-
-//#include "Game.h"
-//
-//int main()
-//{
-//    Game game;
-//    game.run();
-//    return 0;
-//}

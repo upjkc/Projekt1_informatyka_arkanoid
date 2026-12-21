@@ -18,9 +18,13 @@ public:
     void clampToBounds(float width);
     void draw(sf::RenderTarget& target);
 
+
     // Gettery
     float getX() const;
     float getY() const;
     float getSzerokosc() const;
     float getWysokosc() const;
+
+    void setPosition(sf::Vector2f pos);
+
 };

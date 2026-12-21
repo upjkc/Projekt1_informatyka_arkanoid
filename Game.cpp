@@ -1,18 +1,41 @@
 #include "Game.h"
+#include "SaveState.h"
 #include <iostream>
 #include <algorithm>
 
 Game::Game()
     : m_paletka(320.f, 440.f, 100.f, 20.f, 8.f),
-    m_pilka(320.f, 200.f, 4.f, 3.f, 8.f)
+    m_pilka(400.f, 300.f, 4.f, 3.f, 8.f)
 {
     reset(); // reset przy starcie
 }
 
+bool Game::zapiszStan(const std::string& filename) const {
+    SaveState state;
+    state.capture(m_paletka, m_pilka, m_bloki);
+    return state.saveToFile(filename);
+}
+
+bool Game::wczytajStan(const std::string& filename) {
+    SaveState state;
+    if (!state.loadFromFile(filename)) {
+        return false;
+    }
+
+    const int ILOSC_KOLUMN = 6;
+    const float ODSTEP = 2.f;
+    const float ROZMIAR_BLOKU_Y = 25.f;
+    const float ROZMIAR_BLOKU_X = (WIDTH - (ILOSC_KOLUMN - 1) * ODSTEP) / ILOSC_KOLUMN;
+
+    state.apply(m_paletka, m_pilka, m_bloki, sf::Vector2f(ROZMIAR_BLOKU_X, ROZMIAR_BLOKU_Y));
+    return true;
+}
+
 void Game::reset() {
+
     // Reset pozycji paletki i pi³ki
     m_paletka = Paletka(320.f, 440.f, 100.f, 20.f, 8.f);
-    m_pilka = Pilka(320.f, 200.f, 4.f, 3.f, 8.f);
+    m_pilka = Pilka(400.f, 300.f, 4.f, 3.f, 8.f);
 
     // Czyszczenie i ponowne generowanie bloków
     m_bloki.clear();
@@ -37,24 +60,23 @@ void Game::reset() {
     }
 }
 
-//void Game::run() {
-//    while (m_window.isOpen()) {
-//        sf::Time dt = m_deltaClock.restart();
-//        processEvents();
-//        update(dt);
-//        render();
-//    }
-//}
+bool Game::areAllBlocksDestroyed() const { //sprawdzenie czy bloki zosta³y zniszczone
 
-//void Game::processEvents() {
-//    while (const std::optional event = m_window.pollEvent()) {
-//        if (event->is<sf::Event::Closed>()) {
-//            m_window.close();
-//        }
-//    }
-//}
+    if (m_bloki.empty()) {
+        return true;
+    }
+    for (const auto& blok : m_bloki) {
+        if (!blok.isDestroyed()) {
+            return false;
+        }
+    }
+    return true;
+}
 
-bool Game::update(sf::Time dt) {
+
+GameStepStatus Game::update(sf::Time dt) {
+    (void)dt;
+
     // Sterowanie paletk¹
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A) ||
         sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left)) {
@@ -70,7 +92,6 @@ bool Game::update(sf::Time dt) {
     m_pilka.move();
     m_pilka.collideWalls(WIDTH, HEIGHT);
 
-    // Odnotowanie zderzenia z paletk¹
     if (m_pilka.collidePaddle(m_paletka)) {
         std::cout << "HIT PADDLE\n";
     }
@@ -101,6 +122,12 @@ bool Game::update(sf::Time dt) {
         }
     }
 
+    // Sprawdzenie wygranej po zbiciu wszystkich kamieni
+    if (areAllBlocksDestroyed()) {
+        std::cout << "WIN! WYGRANA\n";
+        return GameStepStatus::Won;
+    }
+
     // Debug co 15 klatek
     m_frameCounter++;
     if (m_frameCounter % 15 == 0) {
@@ -113,14 +140,13 @@ bool Game::update(sf::Time dt) {
     // Sprawdzenie przegranej
     if (m_pilka.getY() - m_pilka.getRadius() > HEIGHT) {
         std::cout << "MISS! KONIEC GRY\n";
-        //m_window.close();
-        return false;
+        return GameStepStatus::GameOver;
     }
-    return true;
+
+    return GameStepStatus::Running;
 }
 
 void Game::render(sf::RenderTarget& target) {
-    //m_window.clear(sf::Color(20, 20, 30));
     m_paletka.draw(target);
     m_pilka.draw(target);
 
@@ -128,5 +154,4 @@ void Game::render(sf::RenderTarget& target) {
         blok.draw(target);
     }
 
-    //m_window.display();
 }
