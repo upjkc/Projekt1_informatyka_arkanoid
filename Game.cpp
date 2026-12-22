@@ -97,7 +97,7 @@ GameStepStatus Game::update(sf::Time dt) {
     }
 
     // Kolizje z blokami
-    for (auto& blok : m_bloki) {
+    for (auto& blok : m_bloki) { // pêtla zakresowa for (auto& blok : m_bloki) -> iteracja po wektorze. & - jest ¿eby zmieniaæ stan konkretnego bloku a nie jego kopii
         if (!blok.isDestroyed()) {
             sf::Vector2f bPos = blok.getPosition();
             sf::Vector2f bSize = blok.getSize();
