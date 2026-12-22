@@ -18,7 +18,7 @@ void myDelay(int opoznienie)
         }
     }
 }
-
+//
 //  maszyna stanów deklaracja (Stany dla menu, rozgrywki, przegranej, wygranej, dzia³ania)
 
 enum class GameState { Menu, Playing, GameOver, Won, Exiting };
