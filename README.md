@@ -5,9 +5,9 @@ Gra Arkanoid napisana w języku C++ z wykorzystaniem biblioteki SFML. Celem gry 
 wszystkich bloczków/kamieni znajdujących się na planszy za pomocą odbijania piłki od paletki
 
 ## Instrukcja uruchomienia
-1.Otwórz projekt w Visual Studio
-2.Pobrać, skompilować i uruchomić program (pamiętając o zastosowanej bibliotece SFML)
-3.Aby rozpocząć nową grę należy wybrać opcje "Nowa gra" w menu głównym
+1. Otwórz projekt w Visual Studio
+2. Pobrać, skompilować i uruchomić program (pamiętając o zastosowanej bibliotece SFML)
+3. Aby rozpocząć nową grę należy wybrać opcje "Nowa gra" w menu głównym
 
 ## Działanie gry
 - Cel -> zniszczyć wszystkie bloki na planszy
